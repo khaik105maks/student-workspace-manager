@@ -19,9 +19,21 @@ Open <http://localhost:3000>.
 
 ## Google OAuth
 
-Copy `.env.example` to `.env.local` and set `AUTH_SECRET`, `AUTH_GOOGLE_ID`, and
-`AUTH_GOOGLE_SECRET`. Set `GOOGLE_CHAT_SPACE_ID` to the single managed Chat
-space resource name, for example `spaces/AAAA...`. Use a Google OAuth client of type **Web application** with
+Keep runtime secret values in this product Brain's ignored
+`.brain-local/credentials/app/runtime.env` on each machine. Use `.env.example`
+as the list of variable names, including `AUTH_SECRET`, `AUTH_GOOGLE_ID`,
+`AUTH_GOOGLE_SECRET`, and `GOOGLE_CHAT_SPACE_ID`. Do not copy secret values
+into this repository.
+
+Set `BRAIN_ENV_FILE` to that file's absolute path in your local terminal, then
+start the application from its repository root:
+
+```sh
+node --env-file="$BRAIN_ENV_FILE" node_modules/next/dist/bin/next dev
+```
+
+`GOOGLE_CHAT_SPACE_ID` names the managed Chat space, for example
+`spaces/AAAA...`. Use a Google OAuth client of type **Web application** with
 this local redirect URI:
 
 ```text
