@@ -1,6 +1,8 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { GradeBook } from "@/modules/classroom/domain/grade.value";
+import { CourseTitle } from "./course-title";
 import { readGradeBook } from "./grade.service";
 import { GradeTable } from "./grade-table";
 export function GradeReport({ courseId }: { readonly courseId: string }) {
@@ -15,9 +17,12 @@ export function GradeReport({ courseId }: { readonly courseId: string }) {
     return () => controller.abort();
   }, [courseId, revision]);
   function refresh() { setIsLoading(true); setFailure(""); setRevision((previous) => previous + 1); }
-  return <div className="grid gap-4"><div className="grade-refresh"><button className="grade-refresh-button" type="button" disabled={isLoading} onClick={refresh}>{isLoading ? "Завантажуємо…" : "Оновити оцінки"}</button>{updatedAt && <p className="text-sm text-zinc-500">Оновлено: {updatedAt}</p>}</div>
-    {failure && <p role="alert" className="text-red-700">{failure} Дані не оновлено.</p>}
-    {book && <GradeTable book={book} />}
-    <p className="grade-footnote">Оцінки з Google Classroom · Натисніть «Відкрити роботу», щоб переглянути здачу. Позначка «Чернетка» означає попередню оцінку.</p>
+  return <div className="sheet">
+    <SheetBar courseId={courseId} updatedAt={updatedAt} onRefresh={isLoading ? null : refresh} />
+    {failure && <p role="alert" className="sheet-alert">{failure} Дані не оновлено.</p>}
+    {book ? <GradeTable book={book} /> : <p role="status" className="sheet-empty">{isLoading && "Завантажуємо оцінки з Classroom…"}</p>}
   </div>;
+}
+function SheetBar({ courseId, updatedAt, onRefresh }: { readonly courseId: string; readonly updatedAt: string; readonly onRefresh: (() => void) | null }) {
+  return <header className="sheet-bar"><Link className="sheet-back" href="/grades">← Курси</Link><CourseTitle courseId={courseId} /><div className="sheet-refresh">{updatedAt && <span>Оновлено: {updatedAt}</span>}<button className="sheet-refresh-button" type="button" disabled={!onRefresh} onClick={onRefresh ?? undefined}>{onRefresh ? "↻ Оновити" : "Завантажуємо…"}</button></div></header>;
 }
