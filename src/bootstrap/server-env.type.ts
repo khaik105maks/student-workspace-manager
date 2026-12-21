@@ -5,4 +5,5 @@ export interface ServerEnv {
   readonly auditPath: string;
   readonly logLevel: string;
   readonly chatSpaceId: string;
+  readonly githubToken: string;
 }
