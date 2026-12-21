@@ -15,6 +15,11 @@ export interface Submission {
   readonly draftGrade: number | null;
   readonly isLate: boolean;
   readonly url: string;
+  readonly links: ReadonlyArray<SubmissionLink>;
+}
+export interface SubmissionLink {
+  readonly url: string;
+  readonly title: string;
 }
 export interface GradeBook {
   readonly assignments: ReadonlyArray<Assignment>;

@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import type { GradeService } from "@/modules/classroom/application/ports/grade.service";
-import type { Assignment, Submission } from "@/modules/classroom/domain/grade.value";
+import type { Assignment, Submission, SubmissionLink } from "@/modules/classroom/domain/grade.value";
 import { assignmentPageSchema, submissionPageSchema } from "./grade.schema";
 export class GoogleGradeService implements GradeService {
   constructor(private readonly accessToken: string, private readonly fetcher: typeof fetch = fetch) {}
@@ -11,11 +11,7 @@ export class GoogleGradeService implements GradeService {
   }
   async submissions(courseId: string, pageToken = ""): Promise<ReadonlyArray<Submission>> {
     const page = submissionPageSchema.parse(await this.request(`courses/${encodeURIComponent(courseId)}/courseWork/-/studentSubmissions`, pageToken));
-    const submissions = page.studentSubmissions.map((submission) => ({
-      assignmentId: submission.courseWorkId, userId: submission.userId, state: submission.state,
-      grade: submission.assignedGrade ?? null, draftGrade: submission.draftGrade ?? null,
-      isLate: submission.late, url: submission.alternateLink,
-    }));
+    const submissions = page.studentSubmissions.map(toSubmission);
     return page.nextPageToken ? submissions.concat(await this.submissions(courseId, page.nextPageToken)) : submissions;
   }
   private async request(path: string, pageToken: string): Promise<unknown> {
@@ -29,6 +25,15 @@ export class GoogleGradeService implements GradeService {
 }
 export class GradeRequestError extends Error {
   constructor(readonly statusCode: number) { super("Classroom grades request failed"); }
+}
+type GoogleSubmission = z.infer<typeof submissionPageSchema>["studentSubmissions"][number];
+function toSubmission(submission: GoogleSubmission): Submission {
+  return { assignmentId: submission.courseWorkId, userId: submission.userId, state: submission.state,
+    grade: submission.assignedGrade ?? null, draftGrade: submission.draftGrade ?? null,
+    isLate: submission.late, url: submission.alternateLink, links: (submission.assignmentSubmission?.attachments ?? []).flatMap(toLink) };
+}
+function toLink(link: SubmissionLink | null): ReadonlyArray<SubmissionLink> {
+  return link?.url.startsWith("https://") ? [link] : [];
 }
 function toAssignment(assignment: z.infer<typeof assignmentPageSchema>["courseWork"][number]): Assignment {
   return { id: assignment.id, title: assignment.title, description: assignment.description,
