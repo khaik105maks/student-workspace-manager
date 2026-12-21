@@ -54,6 +54,21 @@ The route reads the OAuth token only from the encrypted Auth.js session cookie,
 revalidates the account domain, refreshes expired Google access tokens on the
 server, and returns only email/status membership views.
 
+## GitHub pull request review
+
+The grade sheet can approve or request changes on students' pull requests from
+the submission panel. Students attach the pull request link
+(`https://github.com/<owner>/<repo>/pull/<number>`) to their Classroom work.
+
+Create a classic GitHub personal access token for the teacher's account and add
+it as `GITHUB_TOKEN` to the same ignored runtime env file. Use the `public_repo`
+scope for public student repositories, or `repo` when students keep private
+repositories and add the teacher as a collaborator. Fine-grained tokens cannot
+reach repositories owned by other personal accounts. Never commit the token.
+
+Every review requires an explicit confirmation in the UI and appends a
+`pull-request-review` record, including failed attempts, to `AUDIT_PATH`.
+
 ## Architecture
 
 Read these contracts before changing production code:

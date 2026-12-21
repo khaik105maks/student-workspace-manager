@@ -25,3 +25,13 @@ describe("GoogleGradeService", () => {
     await expect(service.assignments("course")).rejects.toThrow();
   });
 });
+
+describe("GoogleGradeService attachments", () => {
+  it("keeps safe attachment links and drops unsafe ones without failing the page", async () => {
+    const attachments = [{ link: { url: "https://github.com/student/lab", title: "lab" } }, { link: { url: "javascript:alert(1)" } }, { driveFile: { alternateLink: "https://drive.google.com/file/d/1", title: "report.pdf" } }, { youTubeVideo: { id: "v" } }];
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ studentSubmissions: [{ courseWorkId: "a", userId: "1", assignmentSubmission: { attachments } }, { courseWorkId: "a", userId: "2" }] }));
+    const submissions = await new GoogleGradeService("token", fetcher).submissions("course");
+    expect(submissions[0]?.links).toEqual([{ url: "https://github.com/student/lab", title: "lab" }, { url: "https://drive.google.com/file/d/1", title: "report.pdf" }]);
+    expect(submissions[1]?.links).toEqual([]);
+  });
+});
